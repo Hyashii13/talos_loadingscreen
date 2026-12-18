@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Talos — Loading</title>
+<meta name="claude:search" content="A Garry's Mod loading screen for the Project Talos S.T.A.L.K.E.R. roleplay server. Dark, grimy in-game screenshots fade behind a large TALOS title, a rules panel, rotating survival tips, a Discord link and a live download progress bar. Opened in a browser it plays a short demo of the loading progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto+Condensed:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   PROJECT TALOS — GMod loading screen
+   Everything you'd want to change is in the CONFIG block in the
+   <script> at the bottom (Discord link, rules, tips, pictures).
+   ===================================================================== */
+:root{
+  --accent:#c4a05c;      /* Talos amber (same as the in-game menus) */
+  --accent-dim:#8a7040;
+  --red:#be4637;
+  --text:#e8e2d4;
+  --dim:#a39c8c;
+  --panel:rgba(12,11,9,.78);
+  --line:rgba(196,160,92,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0908;color:var(--text);
+  font-family:"Roboto Condensed",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+
+/* Background pictures: slow cross-fade and drift */
+#bg{position:fixed;inset:0;z-index:0}
+#bg .slide{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;
+  transition:opacity 2.4s ease;filter:saturate(.8) contrast(1.05) brightness(.74)}
+#bg .slide.on{opacity:1;animation:drift 18s linear forwards}
+@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.10) translate(-1.5%,-1%)}}
+/* Darkening, vignette, scanlines and grain */
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(8,7,6,.92) 0%,rgba(8,7,6,.55) 38%,rgba(8,7,6,.25) 62%,rgba(8,7,6,.75) 100%),
+    radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+#scan{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.10;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)}
+#grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
+
+/* Layout */
+#ui{position:fixed;inset:0;z-index:3;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(320px,30vw);
+  grid-template-rows:1fr auto;gap:2.2vh 3vw;padding:7vh 5vw 5vh}
+
+/* Title */
+#title{align-self:start}
+.kicker{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.55em;color:var(--accent);
+  font-size:clamp(12px,1.25vw,22px);padding-left:.25em}
+.logo{font-family:"Oswald",sans-serif;font-weight:700;line-height:.9;letter-spacing:.06em;
+  font-size:clamp(64px,9.5vw,180px);color:var(--text);
+  text-shadow:0 0 30px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.6);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,.82) 100%)}
+.bar-under{width:clamp(60px,6vw,110px);height:4px;background:var(--accent);margin:1.6vh 0 1.4vh .3em}
+.sub{font-family:"Oswald",sans-serif;font-weight:400;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--dim);font-size:clamp(12px,1.05vw,19px);padding-left:.3em}
+.sub b{color:var(--text);font-weight:600}
+
+/* Right-hand panel */
+#side{grid-row:1 / span 2;grid-column:2;align-self:stretch;display:flex;flex-direction:column;gap:2vh;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:2.2vh 1.6vw;backdrop-filter:blur(3px);position:relative}
+.card h2{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.22em;font-size:clamp(12px,.95vw,17px);
+  color:var(--accent);margin-bottom:1.4vh;text-transform:uppercase}
+.card h2 .tag{float:right;color:var(--dim);font-weight:400;letter-spacing:.1em}
+#rules{flex:0 1 auto;min-height:0;overflow:hidden}
+#tip{margin-top:auto}
+#rules ol{list-style:none;counter-reset:r}
+#rules li{counter-increment:r;position:relative;padding-left:2.2em;margin-bottom:1.15vh;
+  font-size:clamp(12px,.92vw,17px);line-height:1.35;color:var(--text)}
+#rules li::before{content:counter(r,decimal-leading-zero);position:absolute;left:0;top:.05em;
+  font-family:"Share Tech Mono",monospace;color:var(--accent);font-size:.92em}
+#rules li span{display:block;color:var(--dim);font-size:.88em;margin-top:.15em}
+#tip{min-height:15vh}
+#tipText{font-size:clamp(13px,1.02vw,19px);line-height:1.4;transition:opacity .6s ease}
+#tipDots{position:absolute;right:1.6vw;top:2.2vh;display:flex;gap:5px}
+#tipDots i{width:6px;height:6px;background:rgba(196,160,92,.25)}
+#tipDots i.on{background:var(--accent)}
+#discord{display:flex;align-items:center;gap:1vw;border-left-color:#5865f2}
+#discord svg{flex:0 0 auto;width:clamp(26px,2.2vw,40px);height:auto;fill:#9aa3ff}
+#discord .t1{font-family:"Oswald",sans-serif;letter-spacing:.18em;font-size:clamp(11px,.8vw,15px);color:var(--dim);text-transform:uppercase}
+#discord .t2{font-family:"Share Tech Mono",monospace;font-size:clamp(14px,1.15vw,22px);color:var(--text);word-break:break-all}
+
+/* Loading status */
+#load{grid-column:1;align-self:end;max-width:60vw}
+#meta{display:flex;flex-wrap:wrap;gap:.6vh 2.2vw;margin-bottom:1.6vh;font-family:"Share Tech Mono",monospace;
+  font-size:clamp(11px,.85vw,16px);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+#meta b{color:var(--text);font-weight:400}
+#statusRow{display:flex;align-items:baseline;justify-content:space-between;gap:2vw;margin-bottom:1vh}
+#status{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  font-size:clamp(15px,1.45vw,27px)}
+#status::after{content:"_";color:var(--accent);animation:blink 1s steps(1) infinite;margin-left:.15em}
+@keyframes blink{50%{opacity:0}}
+#pct{font-family:"Share Tech Mono",monospace;color:var(--accent);font-size:clamp(18px,2vw,38px)}
+#track{position:relative;height:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);overflow:hidden}
+#fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent-dim),var(--accent));
+  transition:width .5s ease;box-shadow:0 0 14px rgba(196,160,92,.45)}
+#fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px);
+  animation:stripes 1s linear infinite}
+@keyframes stripes{from{background-position:0 0}to{background-position:17px 0}}
+#file{margin-top:1vh;font-family:"Share Tech Mono",monospace;font-size:clamp(10px,.78vw,14px);color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+#firstTime{margin-top:1.6vh;font-size:clamp(11px,.85vw,15px);color:var(--dim);max-width:46vw;line-height:1.4}
+#firstTime b{color:var(--accent);font-weight:700}
+
+/* Radiation trefoil watermark */
+#trefoil{position:fixed;z-index:2;right:-8vh;bottom:-10vh;width:52vh;opacity:.05;pointer-events:none;
+  animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-aspect-ratio:4/3){
+  #ui{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  #side{grid-row:2;grid-column:1}
+  #load{grid-row:3;max-width:none}
+  #rules{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="shade"></div>
+<div id="scan"></div>
+<div id="grain"></div>
+<svg id="trefoil" viewBox="-50 -50 100 100" aria-hidden="true">
+  <circle r="47" fill="none" stroke="#c4a05c" stroke-width="3"/>
+  <circle r="7" fill="#c4a05c"/>
+  <g fill="#c4a05c">
+    <path d="M0 0 L40 -23 A46 46 0 0 0 0 -46 L0 -12 Z" transform="rotate(30) translate(0,-0)" />
+    <path d="M0 0 L40 -23 A46 46 0 0 0 0 -46 L0 -12 Z" transform="rotate(150)" />
+    <path d="M0 0 L40 -23 A46 46 0 0 0 0 -46 L0 -12 Z" transform="rotate(270)" />
+  </g>
+</svg>
+
+<div id="ui">
+  <div id="title">
+    <div class="kicker">PROJECT</div>
+    <div class="logo">TALOS</div>
+    <div class="bar-under"></div>
+    <div class="sub"><b>S.T.A.L.K.E.R.</b> &nbsp;Serious Roleplay</div>
+  </div>
+
+  <div id="side">
+    <div class="card" id="rules">
+      <h2>Before you enter the Zone <span class="tag">RULES</span></h2>
+      <ol id="rulesList"></ol>
+    </div>
+    <div class="card" id="tip">
+      <h2>Stalker's tip</h2>
+      <div id="tipDots"></div>
+      <div id="tipText"></div>
+    </div>
+    <div class="card" id="discord">
+      <svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg>
+      <div>
+        <div class="t1">Playtest news &amp; feedback</div>
+        <div class="t2" id="discordLink"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="load">
+    <div id="meta">
+      <span>Map <b id="map">—</b></span>
+      <span>Server <b id="server">Project Talos</b></span>
+    </div>
+    <div id="statusRow">
+      <div id="status">Connecting</div>
+      <div id="pct">0%</div>
+    </div>
+    <div id="track"><div id="fill"></div></div>
+    <div id="file"></div>
+    <div id="firstTime">First time here? The Zone takes a while to download (<b>several GB</b> of maps, models and weapons). It's only this long once.</div>
+  </div>
+</div>
+
+<script>
+/* ======================== CONFIG ======================== */
+var CONFIG = {
+  discord: "discord.gg/b736AYMCsX",
+
+  // Background pictures (in the img folder). Add or remove freely.
+  images: ["img/bg1.jpg", "img/bg2.jpg", "img/bg3.jpg", "img/bg4.jpg", "img/bg5.jpg"],
+  imageSeconds: 9,
+
+  // Rules: [the rule, a short explanation]
+  rules: [
+    ["Stay in character.", "Out-of-character talk goes in // or /looc, and keep it short."],
+    ["Have a roleplay reason before you attack.", "No random killing. Robbery and fights need build-up."],
+    ["Value your life.", "If someone has the drop on you, act like it. You only get one."],
+    ["No metagaming.", "Don't use Discord, streams or OOC info in character."],
+    ["No exploiting.", "Found a bug? Report it with a ticket instead of using it."],
+    ["Respect staff.", "Disagree with a call? Esc > TICKETS, not in chat."]
+  ],
+
+  // Tips, shown one at a time
+  tips: [
+    "Throw bolts ahead of you. Anomalies show themselves before you walk into them.",
+    "When the sky turns red, an emission is coming. Get under a solid roof, fast.",
+    "Gas and radiation zones eat through you without a mask and fresh filters.",
+    "Every kilo counts. Carry too much and you won't be able to sprint.",
+    "Guns are built from real parts. Fit attachments at a workbench.",
+    "Artifacts grow in anomaly fields. A detector helps you find them.",
+    "Swap PDA contacts with other stalkers to message them from anywhere, unless an emission is jamming the network.",
+    "Tune a radio to the same frequency as your group to talk across the map.",
+    "Traders give better prices and stock as your standing with their faction grows.",
+    "Need help from staff? Open the menu with Esc and go to TICKETS.",
+    "Food and water keep you going. Don't head out with an empty pack."
+  ],
+  tipSeconds: 8
+};
+/* ======================================================== */
+
+function $(id){ return document.getElementById(id); }
+
+// Backgrounds
+var bg = $("bg"), slides = [], current = 0;
+CONFIG.images.forEach(function(src){
+  var d = document.createElement("div"); d.className = "slide";
+  d.style.backgroundImage = "url('" + src + "')";
+  bg.appendChild(d); slides.push(d);
+});
+function nextSlide(){
+  if (!slides.length) return;
+  slides[current].classList.remove("on");
+  current = (current + 1) % slides.length;
+  // restart the drift animation
+  var s = slides[current]; s.style.animation = "none"; void s.offsetWidth; s.style.animation = "";
+  s.classList.add("on");
+}
+if (slides.length){
+  current = Math.floor(Math.random() * slides.length);
+  slides[current].classList.add("on");
+  setInterval(nextSlide, CONFIG.imageSeconds * 1000);
+}
+
+// Rules
+var ol = $("rulesList");
+CONFIG.rules.forEach(function(r){
+  var li = document.createElement("li");
+  li.appendChild(document.createTextNode(r[0]));
+  if (r[1]){ var s = document.createElement("span"); s.textContent = r[1]; li.appendChild(s); }
+  ol.appendChild(li);
+});
+
+// Tips
+var tipIndex = Math.floor(Math.random() * CONFIG.tips.length), dots = $("tipDots");
+var DOTS = Math.min(CONFIG.tips.length, 8);
+for (var i = 0; i < DOTS; i++) dots.appendChild(document.createElement("i"));
+function showTip(){
+  var t = $("tipText"); t.style.opacity = 0;
+  setTimeout(function(){
+    t.textContent = CONFIG.tips[tipIndex];
+    var d = dots.children; for (var j = 0; j < d.length; j++) d[j].className = (j === tipIndex % DOTS) ? "on" : "";
+    t.style.opacity = 1;
+    tipIndex = (tipIndex + 1) % CONFIG.tips.length;
+  }, 600);
+}
+showTip(); setInterval(showTip, CONFIG.tipSeconds * 1000);
+
+$("discordLink").textContent = CONFIG.discord;
+
+/* ---------------- Loading progress ----------------
+   Garry's Mod calls these functions while you connect. */
+var filesTotal = 0, filesNeeded = 0, shownPct = 0, stagePct = 0, isGmod = false;
+
+// Rough place in the join for each status Garry's Mod reports, so the bar
+// still moves when nothing is being downloaded.
+var STAGES = [
+  [/retrieving server info/i, 3], [/mounting/i, 8], [/workshop/i, 12], [/downloading|fetching/i, 15],
+  [/sending client info/i, 88], [/client info sent|lua/i, 92], [/starting/i, 95], [/parsing game info|precach/i, 97]
+];
+function setPct(p){
+  p = Math.max(shownPct, Math.min(100, Math.round(p)));
+  shownPct = p;
+  $("fill").style.width = p + "%";
+  $("pct").textContent = p + "%";
+}
+function update(){
+  var p = stagePct;
+  if (filesTotal > 0){
+    var done = filesTotal - filesNeeded;
+    p = Math.max(p, 15 + 70 * (done / filesTotal)); // downloads fill 15–85%
+  }
+  setPct(p);
+}
+function cleanStatus(s){ return String(s || "").replace(/\.{2,}$/, "").trim(); }
+
+window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language){
+  isGmod = true;
+  if (servername) $("server").textContent = servername;
+  if (mapname) $("map").textContent = mapname;
+};
+window.SetFilesTotal = function(total){ isGmod = true; filesTotal = Math.max(0, total | 0); update(); };
+window.SetFilesNeeded = function(needed){ isGmod = true; filesNeeded = Math.max(0, needed | 0); update(); };
+window.DownloadingFile = function(name){
+  isGmod = true;
+  $("file").textContent = String(name || "").split("/").pop();
+  if (filesNeeded > 0) filesNeeded--; update();
+};
+window.SetStatusChanged = function(status){
+  isGmod = true;
+  var s = cleanStatus(status);
+  if (s) $("status").textContent = s;
+  for (var i = 0; i < STAGES.length; i++){
+    if (STAGES[i][0].test(s)){ stagePct = Math.max(stagePct, STAGES[i][1]); break; }
+  }
+  update();
+};
+
+// Opened in a normal browser (not Garry's Mod): play a short demo so the
+// page can be previewed.
+setTimeout(function(){
+  if (isGmod) return;
+  window.GameDetails("Project Talos | S.T.A.L.K.E.R. Serious RP", "", "rp_lostcity_v3_overgrown", 16, "", "talos", 1, "en");
+  var steps = ["Retrieving server info...", "Mounting Addons", "Downloading workshop content"], k = 0;
+  var files = ["models/stalker/mutants/bloodsucker.mdl", "materials/talos/ui/pda.vtf", "sound/talos/emission/siren.wav",
+               "models/weapons/arc9/darsu_eft/c_ak74.mdl", "maps/rp_lostcity_v3_overgrown.bsp", "materials/zona/props/barrel.vtf"];
+  window.SetStatusChanged(steps[0]);
+  var t = setInterval(function(){
+    k++;
+    if (k < steps.length){ window.SetStatusChanged(steps[k]); if (k === 2){ window.SetFilesTotal(60); window.SetFilesNeeded(60); } return; }
+    if (filesNeeded > 0){ window.DownloadingFile(files[filesNeeded % files.length]); return; }
+    window.SetStatusChanged("Sending client info...");
+    setTimeout(function(){ window.SetStatusChanged("Starting Lua..."); setPct(100); }, 1500);
+    clearInterval(t);
+  }, 220);
+}, 1500);
+</script>
+</body>
+</html>
