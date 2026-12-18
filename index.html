@@ -28,27 +28,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0908;color:var(--
   font-family:"Roboto Condensed",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 
 /* Background pictures: slow cross-fade and drift */
-#bg{position:fixed;inset:0;z-index:0}
-#bg .slide{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;
+#bg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0}
+#bg .slide{position:absolute;top:-4%;right:-4%;bottom:-4%;left:-4%;background-size:cover;background-position:center;opacity:0;
   transition:opacity 2.4s ease;filter:saturate(.8) contrast(1.05) brightness(.74)}
 #bg .slide.on{opacity:1;animation:drift 18s linear forwards}
 @keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.10) translate(-1.5%,-1%)}}
 /* Darkening, vignette, scanlines and grain */
-#shade{position:fixed;inset:0;z-index:1;pointer-events:none;
+#shade{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;
   background:
     linear-gradient(90deg,rgba(8,7,6,.92) 0%,rgba(8,7,6,.55) 38%,rgba(8,7,6,.25) 62%,rgba(8,7,6,.75) 100%),
     radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
-#scan{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.10;
+#scan{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.10;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)}
-#grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.07;
+#grain{position:fixed;top:-50%;right:-50%;bottom:-50%;left:-50%;z-index:2;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   animation:grain 1.2s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
 
 /* Layout */
-#ui{position:fixed;inset:0;z-index:3;display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(320px,30vw);
-  grid-template-rows:1fr auto;gap:2.2vh 3vw;padding:7vh 5vw 5vh}
+/* Left: title at the top, loading status at the bottom.
+   Right: rules, tip and Discord stacked from the top, hugging the right edge,
+   clear of Garry's Mod's own loading box in the bottom-right corner. */
+#ui{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(340px,31vw);
+  grid-template-rows:1fr auto;grid-column-gap:4vw;padding:6vh 2.5vw 5vh 5vw}
 
 /* Title */
 #title{align-self:start}
@@ -64,45 +67,49 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0908;color:var(--
 .sub b{color:var(--text);font-weight:600}
 
 /* Right-hand panel */
-#side{grid-row:1 / span 2;grid-column:2;align-self:stretch;display:flex;flex-direction:column;gap:2vh;min-height:0}
+#side{grid-row:1 / span 2;grid-column:2;align-self:start;display:flex;flex-direction:column;min-height:0;max-height:82vh}
+#side .card + .card{margin-top:2vh}
 .card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
   padding:2.2vh 1.6vw;backdrop-filter:blur(3px);position:relative}
 .card h2{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.22em;font-size:clamp(12px,.95vw,17px);
   color:var(--accent);margin-bottom:1.4vh;text-transform:uppercase}
 .card h2 .tag{float:right;color:var(--dim);font-weight:400;letter-spacing:.1em}
 #rules{flex:0 1 auto;min-height:0;overflow:hidden}
-#tip{margin-top:auto}
 #rules ol{list-style:none;counter-reset:r}
 #rules li{counter-increment:r;position:relative;padding-left:2.2em;margin-bottom:1.15vh;
   font-size:clamp(12px,.92vw,17px);line-height:1.35;color:var(--text)}
 #rules li::before{content:counter(r,decimal-leading-zero);position:absolute;left:0;top:.05em;
   font-family:"Share Tech Mono",monospace;color:var(--accent);font-size:.92em}
 #rules li span{display:block;color:var(--dim);font-size:.88em;margin-top:.15em}
-#tip{min-height:15vh}
+#tip{min-height:10vh}
 #tipText{font-size:clamp(13px,1.02vw,19px);line-height:1.4;transition:opacity .6s ease}
-#tipDots{position:absolute;right:1.6vw;top:2.2vh;display:flex;gap:5px}
+#tipDots{position:absolute;right:1.6vw;top:2.2vh;display:flex}
+#tipDots i + i{margin-left:5px}
 #tipDots i{width:6px;height:6px;background:rgba(196,160,92,.25)}
 #tipDots i.on{background:var(--accent)}
-#discord{display:flex;align-items:center;gap:1vw;border-left-color:#5865f2}
+#discord{display:flex;align-items:center;border-left-color:#5865f2}
+#discord svg{margin-right:1vw}
 #discord svg{flex:0 0 auto;width:clamp(26px,2.2vw,40px);height:auto;fill:#9aa3ff}
 #discord .t1{font-family:"Oswald",sans-serif;letter-spacing:.18em;font-size:clamp(11px,.8vw,15px);color:var(--dim);text-transform:uppercase}
 #discord .t2{font-family:"Share Tech Mono",monospace;font-size:clamp(14px,1.15vw,22px);color:var(--text);word-break:break-all}
 
 /* Loading status */
-#load{grid-column:1;align-self:end;max-width:60vw}
-#meta{display:flex;flex-wrap:wrap;gap:.6vh 2.2vw;margin-bottom:1.6vh;font-family:"Share Tech Mono",monospace;
+#load{grid-column:1;grid-row:2;align-self:end;max-width:56vw}
+#meta{display:flex;flex-wrap:wrap;margin-bottom:1.6vh;font-family:"Share Tech Mono",monospace;
   font-size:clamp(11px,.85vw,16px);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
 #meta b{color:var(--text);font-weight:400}
-#statusRow{display:flex;align-items:baseline;justify-content:space-between;gap:2vw;margin-bottom:1vh}
+#meta span{margin:0 2.2vw .6vh 0}
+#statusRow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1vh}
+#pct{margin-left:2vw}
 #status{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
   font-size:clamp(15px,1.45vw,27px)}
 #status::after{content:"_";color:var(--accent);animation:blink 1s steps(1) infinite;margin-left:.15em}
 @keyframes blink{50%{opacity:0}}
 #pct{font-family:"Share Tech Mono",monospace;color:var(--accent);font-size:clamp(18px,2vw,38px)}
 #track{position:relative;height:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);overflow:hidden}
-#fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent-dim),var(--accent));
+#fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,var(--accent-dim),var(--accent));
   transition:width .5s ease;box-shadow:0 0 14px rgba(196,160,92,.45)}
-#fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px);
+#fill::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px);
   animation:stripes 1s linear infinite}
 @keyframes stripes{from{background-position:0 0}to{background-position:17px 0}}
 #file{margin-top:1vh;font-family:"Share Tech Mono",monospace;font-size:clamp(10px,.78vw,14px);color:var(--dim);
@@ -118,7 +125,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0908;color:var(--
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-aspect-ratio:4/3){
   #ui{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
-  #side{grid-row:2;grid-column:1}
+  #side{grid-row:2;grid-column:1;margin-top:3vh}
   #load{grid-row:3;max-width:none}
   #rules{display:none}
 }
@@ -275,7 +282,7 @@ var filesTotal = 0, filesNeeded = 0, shownPct = 0, stagePct = 0, isGmod = false;
 // still moves when nothing is being downloaded.
 var STAGES = [
   [/retrieving server info/i, 3], [/mounting/i, 8], [/workshop/i, 12], [/downloading|fetching/i, 15],
-  [/sending client info/i, 88], [/client info sent|lua/i, 92], [/starting/i, 95], [/parsing game info|precach/i, 97]
+  [/sending client info/i, 88], [/client info sent|lua/i, 92], [/starting/i, 95], [/parsing game info|precach/i, 97], [/fully connected/i, 100]
 ];
 function setPct(p){
   p = Math.max(shownPct, Math.min(100, Math.round(p)));
